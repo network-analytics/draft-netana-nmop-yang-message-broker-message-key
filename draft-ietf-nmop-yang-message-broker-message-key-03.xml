@@ -1600,10 +1600,9 @@ Headers:
         </ul>
 
       <t>YANG Partition Key enables message ordering for a set of
-      YANG Partition Keys on each partition. Where when disabled,
+      YANG Partition Keys on each partition. When disabled,
       messages are randomly being distributed among partitions. When
-			YANG Partition Key is enabled, subotimal loadbalancing MAY occur.
-			</t>
+			enabled, subotimal loadbalancing MAY occur.</t>
 
       <t>To accommodate for potential date loss throughout the data
       processing pipeline, periodic update of the current State for
