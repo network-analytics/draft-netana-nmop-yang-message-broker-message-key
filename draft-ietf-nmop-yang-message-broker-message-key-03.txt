@@ -5,13 +5,13 @@
 NMOP                                                            TG. Graf
 Internet-Draft                                             AE. Elhassany
 Intended status: Standards Track                                Swisscom
-Expires: 13 June 2027                                    AHF. Huang Feng
+Expires: 1 July 2027                                     AHF. Huang Feng
                                                         Deutsche Telekom
                                                               BC. Claise
                                                           Everything OPS
                                                              PL. Lucente
                                                                      NTT
-                                                        10 December 2026
+                                                        28 December 2026
 
 
             YANG Message Keys for Message Broker Integration
@@ -43,7 +43,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 13 June 2027.
+   This Internet-Draft will expire on 1 July 2027.
 
 Copyright Notice
 
@@ -53,7 +53,7 @@ Copyright Notice
 
 
 
-Graf, et al.              Expires 13 June 2027                  [Page 1]
+Graf, et al.               Expires 1 July 2027                  [Page 1]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -73,7 +73,7 @@ Table of Contents
    2.  Conventions and Definitions . . . . . . . . . . . . . . . . .   4
      2.1.  Terminology . . . . . . . . . . . . . . . . . . . . . . .   4
    3.  Solution Design . . . . . . . . . . . . . . . . . . . . . . .   7
-     3.1.  YANG Message Keys and Indexes . . . . . . . . . . . . . .   7
+     3.1.  YANG Partition, Message Keys and Indexes  . . . . . . . .   7
        3.1.1.  Message Key Format  . . . . . . . . . . . . . . . . .   8
        3.1.2.  YANG Message Broker Producer  . . . . . . . . . . . .  10
        3.1.3.  YANG Message Broker Consumer  . . . . . . . . . . . .  19
@@ -109,7 +109,7 @@ Table of Contents
 
 
 
-Graf, et al.              Expires 13 June 2027                  [Page 2]
+Graf, et al.               Expires 1 July 2027                  [Page 2]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -165,7 +165,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                  [Page 3]
+Graf, et al.               Expires 1 July 2027                  [Page 3]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -221,7 +221,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                  [Page 4]
+Graf, et al.               Expires 1 July 2027                  [Page 4]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -277,7 +277,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                  [Page 5]
+Graf, et al.               Expires 1 July 2027                  [Page 5]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -333,7 +333,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                  [Page 6]
+Graf, et al.               Expires 1 July 2027                  [Page 6]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -367,32 +367,39 @@ Internet-Draft              YANG Message Keys              December 2026
    Topic wild card consumption method to select based on YANG-Push
    subscription type.
 
-3.1.  YANG Message Keys and Indexes
+3.1.  YANG Partition, Message Keys and Indexes
 
    For topics that carry YANG telemetry messages as defined in
-   [I-D.ietf-nmop-message-broker-telemetry-message], a Message Key MUST
-   be used.  If no Message Key is defined then the Messages are
-   distributed in a round robin fashion across partitions.  If a Message
-   Key is defined, then the value of the Message Key is being used as
-   input for the Message Broker Producer hash function to distribute
-   across Partitions.  Therefore, Message Keys facilitate Message
-   deterministic distribution.
+   [I-D.ietf-nmop-message-broker-telemetry-message], a Partition and
+   Message Key MUST be used.  If no Partition Key is defined then the
+   Messages are distributed in a round robin fashion across partitions.
+   If a Partition Key is defined, then the value of the Partition Key is
+   being used as input for the Message Broker Producer hash function to
+   distribute across Partitions.  Therefore, Partition Keys facilitate
+   Message deterministic distribution.
 
-   The Message Key is not only used for Message indexing at the Message
-   Producer but also at the Message Broker for topic compaction.
-
-   For YANG, the network node hostname, the YANG-Push subscription
-   identifier, and concrete XPath data node instances are used to
-   generate the Message Key. The Message Key MUST be derived through the
-   three-phase algorithm described in Section 3.1.2 to guarantee
-   deterministic and unambiguous keys.
+   The Message Key is used for Message indexing at the Message Producer
+   but also at the Message Broker for topic compaction.
 
 
 
-Graf, et al.              Expires 13 June 2027                  [Page 7]
+
+
+
+
+
+
+Graf, et al.               Expires 1 July 2027                  [Page 7]
 
 Internet-Draft              YANG Message Keys              December 2026
 
+
+   For YANG, the network node hostname is used as Partition Key and the
+   network node hostname, the YANG-Push subscription identifier, and
+   concrete XPath data node instances are used to generate the Message
+   Key. The Message Key MUST be derived through the three-phase
+   algorithm described in Section 3.1.2 to guarantee deterministic and
+   unambiguous keys.
 
    The following sections describe the Message Key format, the
    derivation algorithm, and how Message Keys are used in both Message
@@ -435,21 +442,19 @@ Internet-Draft              YANG Message Keys              December 2026
          single quotes (', U+0027).  If a literal key value contains a
          single quote ('), it MUST be escaped or constructed using XPath
          concat().  Control characters such as LF (U+000A) and CR
+
+
+
+Graf, et al.               Expires 1 July 2027                  [Page 8]
+
+Internet-Draft              YANG Message Keys              December 2026
+
+
          (U+000D) inside key values MUST be percent-encoded (%0A, %0D)
          so they do not corrupt the line-delimited Message Key
          structure.
 
       Canonical YANG value representation:  Key leaf values MUST use
-
-
-
-
-
-Graf, et al.              Expires 13 June 2027                  [Page 8]
-
-Internet-Draft              YANG Message Keys              December 2026
-
-
          their canonical lexical representation as defined in Section 9
          of [RFC7950] (e.g., lowercase true/false for booleans,
          canonical decimal/integer forms without leading zeros, and
@@ -496,12 +501,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-
-
-
-
-
-Graf, et al.              Expires 13 June 2027                  [Page 9]
+Graf, et al.               Expires 1 July 2027                  [Page 9]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -557,7 +557,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 10]
+Graf, et al.               Expires 1 July 2027                 [Page 10]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -613,7 +613,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 11]
+Graf, et al.               Expires 1 July 2027                 [Page 11]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -669,7 +669,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 12]
+Graf, et al.               Expires 1 July 2027                 [Page 12]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -725,7 +725,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 13]
+Graf, et al.               Expires 1 July 2027                 [Page 13]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -781,7 +781,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 14]
+Graf, et al.               Expires 1 July 2027                 [Page 14]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -837,7 +837,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 15]
+Graf, et al.               Expires 1 July 2027                 [Page 15]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -893,7 +893,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 16]
+Graf, et al.               Expires 1 July 2027                 [Page 16]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -949,7 +949,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 17]
+Graf, et al.               Expires 1 July 2027                 [Page 17]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1005,7 +1005,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 18]
+Graf, et al.               Expires 1 July 2027                 [Page 18]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1061,7 +1061,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 19]
+Graf, et al.               Expires 1 July 2027                 [Page 19]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1117,7 +1117,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 20]
+Graf, et al.               Expires 1 July 2027                 [Page 20]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1173,7 +1173,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 21]
+Graf, et al.               Expires 1 July 2027                 [Page 21]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1229,7 +1229,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 22]
+Graf, et al.               Expires 1 July 2027                 [Page 22]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1285,7 +1285,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 23]
+Graf, et al.               Expires 1 July 2027                 [Page 23]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1341,7 +1341,7 @@ try (Admin admin = Admin.create(props)) {
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 24]
+Graf, et al.               Expires 1 July 2027                 [Page 24]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1397,7 +1397,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 25]
+Graf, et al.               Expires 1 July 2027                 [Page 25]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1453,7 +1453,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 26]
+Graf, et al.               Expires 1 July 2027                 [Page 26]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1509,7 +1509,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 27]
+Graf, et al.               Expires 1 July 2027                 [Page 27]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1565,7 +1565,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 28]
+Graf, et al.               Expires 1 July 2027                 [Page 28]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1621,7 +1621,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 29]
+Graf, et al.               Expires 1 July 2027                 [Page 29]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1677,7 +1677,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 30]
+Graf, et al.               Expires 1 July 2027                 [Page 30]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1733,7 +1733,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 31]
+Graf, et al.               Expires 1 July 2027                 [Page 31]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1789,7 +1789,7 @@ Acknowledgements
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 32]
+Graf, et al.               Expires 1 July 2027                 [Page 32]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1845,7 +1845,7 @@ Authors' Addresses
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 33]
+Graf, et al.               Expires 1 July 2027                 [Page 33]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1901,4 +1901,4 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.              Expires 13 June 2027                 [Page 34]
+Graf, et al.               Expires 1 July 2027                 [Page 34]

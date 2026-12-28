@@ -92,7 +92,7 @@
       </address>
     </author>
 
-    <date day="10" month="December" year="2026"/>
+    <date day="28" month="December" year="2026"/>
 
     <area>General</area>
     <workgroup>NMOP</workgroup>
@@ -391,28 +391,29 @@
       YANG-Push subscription type.</t>
 
       <section anchor="YANG_Message_Keys_Indexes_Solution">
-        <name>YANG Message Keys and Indexes</name>
+        <name>YANG Partition, Message Keys and Indexes</name>
 
         <t>For topics that carry YANG telemetry messages as defined in
         <xref target="I-D.ietf-nmop-message-broker-telemetry-message"/>,
-        a Message Key MUST be used. If no Message Key is defined then
-        the Messages are distributed in a round robin fashion across
-        partitions. If a Message Key is defined, then the value of the
-        Message Key is being used as input for the Message Broker
-        Producer hash function to distribute across Partitions.
-        Therefore, Message Keys facilitate Message deterministic
-        distribution.</t>
+        a Partition and Message Key MUST be used. If no Partition Key is
+				defined then the Messages are distributed in a round robin
+				fashion across partitions. If a Partition Key is defined, then
+				the value of the Partition Key is being used as input for the
+				Message Broker Producer hash function to distribute across
+				Partitions. Therefore, Partition Keys facilitate Message
+				deterministic distribution.</t>
 
-        <t>The Message Key is not only used for Message indexing at the
-        Message Producer but also at the Message Broker for topic
-        compaction.</t>
+        <t>The Message Key is used for Message indexing at the Message
+				Producer but also at the Message Broker for topic compaction.
+				</t>
 
-        <t>For YANG, the network node hostname, the YANG-Push
-        subscription identifier, and concrete XPath data node
-        instances are used to generate the Message Key. The Message
-        Key MUST be derived through the three-phase algorithm described
-        in <xref target="YANG_Message_Broker_Producer_Key_Solution"/>
-        to guarantee deterministic and unambiguous keys.</t>
+        <t>For YANG, the network node hostname is used as Partition Key
+				and the network node hostname, the YANG-Push subscription
+				identifier, and concrete XPath data node instances are used to
+				generate the Message Key. The Message Key MUST be derived
+				through the three-phase algorithm described in <xref
+				target="YANG_Message_Broker_Producer_Key_Solution"/> to
+				guarantee deterministic and unambiguous keys.</t>
 
         <t>The following sections describe the Message Key format,
         the derivation algorithm, and how Message Keys are used in
