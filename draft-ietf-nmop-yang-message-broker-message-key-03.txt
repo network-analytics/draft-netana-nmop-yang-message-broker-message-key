@@ -100,7 +100,7 @@ Table of Contents
    10. References  . . . . . . . . . . . . . . . . . . . . . . . . .  29
      10.1.  Normative References . . . . . . . . . . . . . . . . . .  29
      10.2.  Informative References . . . . . . . . . . . . . . . . .  31
-   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  32
+   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  33
    Contributors  . . . . . . . . . . . . . . . . . . . . . . . . . .  33
    Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  33
 
@@ -1557,7 +1557,7 @@ Internet-Draft              YANG Message Keys              December 2026
 8.  Operational Considerations
 
    The YANG Message Broker Producer of a YANG-Push receiver should have
-   three config knobs facilitate the features described in this document
+   four config knobs facilitate the features described in this document
    as optional:
 
 
@@ -1577,11 +1577,14 @@ Internet-Draft              YANG Message Keys              December 2026
    *  Distribution Type: Select between "none" and "YANG-Push
       subscription type".
 
+   *  YANG Partition Key: Select between "enable" and "disable".
+
    *  YANG Message Key: Select between "enable" and "disable".
 
-   Subject distribution enables message ordering for a set of YANG
-   Message Keys on each partition.  Where in topic distribution messages
-   are randomly being distributed among partitions.
+   YANG Partition Key enables message ordering for a set of YANG
+   Partition Keys on each partition.  Where when disabled, messages are
+   randomly being distributed among partitions.  When YANG Partition Key
+   is enabled, subotimal loadbalancing MAY occur.
 
    To accommodate for potential date loss throughout the data processing
    pipeline, periodic update of the current State for State metrics is
@@ -1613,9 +1616,6 @@ Internet-Draft              YANG Message Keys              December 2026
               DOI 10.17487/RFC2119, March 1997,
               <https://www.rfc-editor.org/info/rfc2119>.
 
-   [RFC5198]  Klensin, J. and M. Padlipsky, "Unicode Format for Network
-              Interchange", RFC 5198, DOI 10.17487/RFC5198, March 2008,
-              <https://www.rfc-editor.org/info/rfc5198>.
 
 
 
@@ -1625,6 +1625,10 @@ Graf, et al.               Expires 1 July 2027                 [Page 29]
 
 Internet-Draft              YANG Message Keys              December 2026
 
+
+   [RFC5198]  Klensin, J. and M. Padlipsky, "Unicode Format for Network
+              Interchange", RFC 5198, DOI 10.17487/RFC5198, March 2008,
+              <https://www.rfc-editor.org/info/rfc5198>.
 
    [RFC6241]  Enns, R., Ed., Bjorklund, M., Ed., Schoenwaelder, J., Ed.,
               and A. Bierman, Ed., "Network Configuration Protocol
@@ -1670,10 +1674,6 @@ Internet-Draft              YANG Message Keys              December 2026
    [I-D.ietf-nmop-message-broker-telemetry-message]
               Elhassany, A., Graf, T., and P. Lucente, "Extensible YANG
               Model for Network Telemetry Messages", Work in Progress,
-              Internet-Draft, draft-ietf-nmop-message-broker-telemetry-
-              message-06, 15 November 2026,
-              <https://datatracker.ietf.org/doc/html/draft-ietf-nmop-
-              message-broker-telemetry-message-06>.
 
 
 
@@ -1681,6 +1681,11 @@ Graf, et al.               Expires 1 July 2027                 [Page 30]
 
 Internet-Draft              YANG Message Keys              December 2026
 
+
+              Internet-Draft, draft-ietf-nmop-message-broker-telemetry-
+              message-06, 15 November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-nmop-
+              message-broker-telemetry-message-06>.
 
    [I-D.ietf-netconf-notif-envelope]
               Feng, A. H., Francois, P., Graf, T., and B. Claise,
@@ -1725,11 +1730,6 @@ Internet-Draft              YANG Message Keys              December 2026
               Wilton, R., Keller, H., Claise, B., Aries, E., Cumming,
               J., and T. Graf, "YANG Datastore Telemetry (YANG Push
               Lite)", Work in Progress, Internet-Draft, draft-wilton-
-              netconf-yang-push-lite-02, 20 October 2025,
-              <https://datatracker.ietf.org/doc/html/draft-wilton-
-              netconf-yang-push-lite-02>.
-
-
 
 
 
@@ -1737,6 +1737,10 @@ Graf, et al.               Expires 1 July 2027                 [Page 31]
 
 Internet-Draft              YANG Message Keys              December 2026
 
+
+              netconf-yang-push-lite-02, 20 October 2025,
+              <https://datatracker.ietf.org/doc/html/draft-wilton-
+              netconf-yang-push-lite-02>.
 
    [Mar24]    Martinez-Casanueva, I. D., Gonzalez-Sanchez, D., Bellido,
               L., Fernandez, D., and D. R. Lopez, "Toward Building a
@@ -1781,11 +1785,7 @@ Internet-Draft              YANG Message Keys              December 2026
               Elhassany, A., "yang-push-key",
               <https://github.com/ahassany/yang-push-key>.
 
-Acknowledgements
 
-   Thanks to Camilo Cardona, Rob Wilton, Holger Keller, Reshad Rahman,
-   Nigel Davis, Olga Havel, Michael Mackey and Scott Huang for their
-   comments and reviews.
 
 
 
@@ -1793,6 +1793,12 @@ Graf, et al.               Expires 1 July 2027                 [Page 32]
 
 Internet-Draft              YANG Message Keys              December 2026
 
+
+Acknowledgements
+
+   Thanks to Camilo Cardona, Rob Wilton, Holger Keller, Reshad Rahman,
+   Nigel Davis, Olga Havel, Michael Mackey and Scott Huang for their
+   comments and reviews.
 
    We also like to thank Victor Lopez for the initial idea on the
    network controller use case.  Ashley Woods, Sivakumar Sundaravadivel
@@ -1837,17 +1843,18 @@ Authors' Addresses
    Email: ahmed.elhassany@swisscom.com
 
 
-   Alex Huang Feng
-   Deutsche Telekom
-   Barcelona
-   Spain
-   Email: alex.huang-feng@t-systems.com
-
 
 
 Graf, et al.               Expires 1 July 2027                 [Page 33]
 
 Internet-Draft              YANG Message Keys              December 2026
+
+
+   Alex Huang Feng
+   Deutsche Telekom
+   Barcelona
+   Spain
+   Email: alex.huang-feng@t-systems.com
 
 
    Benoît Claise
@@ -1863,13 +1870,6 @@ Internet-Draft              YANG Message Keys              December 2026
    3771 Barneveld
    Netherlands
    Email: paolo@ntt.net
-
-
-
-
-
-
-
 
 
 

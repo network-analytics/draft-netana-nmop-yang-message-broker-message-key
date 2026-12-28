@@ -1580,7 +1580,7 @@ Headers:
     <section anchor="Operational">
       <name>Operational Considerations</name>
       <t>The YANG Message Broker Producer of a YANG-Push receiver should
-      have three config knobs facilitate the features described in this
+      have four config knobs facilitate the features described in this
       document as optional:</t>
 
         <ul>
@@ -1592,17 +1592,21 @@ Headers:
           <li>Distribution Type: Select between "none" and
           "YANG-Push subscription type".</li>
 
+          <li>YANG Partition Key: Select between "enable" and "disable".
+          </li>
+
           <li>YANG Message Key: Select between "enable" and "disable".
           </li>
         </ul>
 
-      <t>Subject distribution enables message ordering for a set of
-      YANG Message Keys on each partition. Where in topic distribution
-      messages are randomly being distributed among partitions.</t>
+      <t>YANG Partition Key enables message ordering for a set of
+      YANG Partition Keys on each partition. Where when disabled,
+      messages are randomly being distributed among partitions. When
+			YANG Partition Key is enabled, subotimal loadbalancing MAY occur.
+			</t>
 
       <t>To accommodate for potential date loss throughout the data
-      processing pipeline, periodic
-      update of the current State for
+      processing pipeline, periodic update of the current State for
       State metrics is RECOMMENDED. This can be accommodated with
       YANG-Push as defined in <xref target="RFC8641"/> by complementing
       "on-change sync on start" subscriptions with "periodic"
