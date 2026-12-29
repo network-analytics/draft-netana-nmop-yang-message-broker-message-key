@@ -1565,16 +1565,74 @@ Headers:
 
     <section anchor="Security">
       <name>Security Considerations</name>
+
       <t><xref section="7" sectionFormat="of"
-			target="I-D.ietf-nmop-yang-message-broker-integration"/> describes
-			the use of <xref target="RFC8446">TLS 1.3</xref> to protect
-			against passive network eavesdropping on telemetry messages which
-			includes the Message Key introduced a <xref
-			target="YANG_Message_Keys_Indexes_Solution"/>. In Messages Brokers
-			the access to topics are controlled with topic access control
-			lists which need to be maintained for the topics introduced	in
-			<xref target="YANG-Push_Message_Broker_Topic-Naming_Solution"/>.
-      </t>
+      target="I-D.ietf-nmop-yang-message-broker-integration"/> describes
+      the use of <xref target="RFC8446">TLS 1.3</xref> to protect
+      telemetry messages in transit against passive eavesdropping and
+      tampering, including the Partition Keys and Message Keys
+      introduced in <xref target="YANG_Message_Keys_Indexes_Solution"/>.
+      Unlike opaque record keys, topic names (<xref
+      target="YANG-Push_Message_Broker_Topic-Naming_Solution"/>),
+      Partition Keys, and Message Keys (<xref
+      target="YANG_Message_Key_Format"/>) expose YANG module prefixes,
+      schema paths, network node hostnames, subscription identifiers,
+      and list key values (such as interface or VRF names) in broker
+      metadata and record keys. Any client able to list topics or
+      inspect keys can infer deployed schemas and inventory without
+      reading payloads. Operators <bcp14>MUST</bcp14> enforce
+      authentication and least-privilege broker access control lists
+      (ACLs) across both topic consumption and metadata operations
+      (such as topic listing and schema registry queries).</t>
+
+      <t>Because Partition Keys control partition placement and Message
+      Keys govern indexing and Topic Compaction (<xref
+      target="YANG_Message_Keys_Indexes_Solution"/>), malformed or
+      adversarial keys can degrade broker availability and state
+      integrity. High-rate traffic mapped to one Partition Key, or
+      high-cardinality list keys derived from peer-influenced routing
+      or session data, can skew load onto hot partitions and strain
+      broker memory. Conversely, if distinct data node instances
+      produce the same Message Key due to unescaped control characters,
+      non-canonical encoding, inconsistent Unicode normalization, or
+      duplicate hostnames across domains, Topic Compaction can
+      overwrite unrelated state. An unauthorized producer writing a
+      matching Message Key with a null payload (<xref
+      target="MB_Implementations_Kafka"/>) can also inject tombstones
+      that erase valid state. Operators <bcp14>MUST</bcp14> restrict
+      Message Broker write access to authorized YANG Message Broker
+      Producers. YANG Message Broker Producers <bcp14>MUST</bcp14>
+      enforce the canonicalization rules in <xref
+      target="YANG_Message_Key_Format"/>, validate extracted key leaves
+      against the compiled YANG schema, and <bcp14>SHOULD</bcp14> bound
+      maximum key length and per-subscription key cardinality.</t>
+
+      <t>Topic Compaction keeps only the latest message per Message Key
+      and discards deleted instances after tombstone retention expires.
+      That removes intermediate state transitions such as brief
+      unauthorized configuration changes, rapid flaps, or modifications
+      followed by rollback. Deployments relying on broker streams for
+      security auditing or incident forensics <bcp14>SHOULD NOT</bcp14>
+      depend solely on compacted topics; they <bcp14>SHOULD</bcp14>
+      pair compacted current-state topics with a bounded non-compacted
+      retention stream (for example, a separate "state-change" topic)
+      or a parallel append-only audit sink.</t>
+
+      <t>On a YANG publisher, access to subscribed subtrees is governed
+      by publisher-side authorization such as the Network Configuration
+      Access Control Model (NACM, <xref target="RFC8341"/>), as
+      detailed in <xref section="7" sectionFormat="of"
+      target="RFC8641"/>. Once notifications reach a shared Message
+      Broker, the publisher no longer enforces those per-subtree rules.
+      Operators <bcp14>MUST</bcp14> align broker topic ACLs with the
+      sensitivity of the underlying YANG data nodes so consumers,
+      including wildcard topic subscribers (<xref
+      target="YANG_Message_Broker_Consumer_Topic_Solution"/>), cannot
+      read subtrees denied on the publisher. The security
+      considerations of <xref target="RFC8641"/>, <xref
+      target="I-D.ietf-nmop-yang-message-broker-integration"/>, and
+      <xref target="I-D.ietf-nmop-message-broker-telemetry-message"/>
+      apply in full.</t>
     </section>
 
     <section anchor="Operational">
@@ -1668,6 +1726,8 @@ Headers:
       <references>
         <name>Informative References</name>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8340.xml"/>
+
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8341.xml"/>
 
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8343.xml"/>
 
