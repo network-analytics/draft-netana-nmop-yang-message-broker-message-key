@@ -94,15 +94,15 @@ Table of Contents
        5.1.4.  Schema Registry . . . . . . . . . . . . . . . . . . .  28
    6.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .  28
    7.  Security Considerations . . . . . . . . . . . . . . . . . . .  28
-   8.  Operational Considerations  . . . . . . . . . . . . . . . . .  28
-   9.  Implementation status . . . . . . . . . . . . . . . . . . . .  29
-     9.1.  yang-push-key . . . . . . . . . . . . . . . . . . . . . .  29
-   10. References  . . . . . . . . . . . . . . . . . . . . . . . . .  29
-     10.1.  Normative References . . . . . . . . . . . . . . . . . .  29
-     10.2.  Informative References . . . . . . . . . . . . . . . . .  31
-   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  33
-   Contributors  . . . . . . . . . . . . . . . . . . . . . . . . . .  33
-   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  33
+   8.  Operational Considerations  . . . . . . . . . . . . . . . . .  29
+   9.  Implementation status . . . . . . . . . . . . . . . . . . . .  30
+     9.1.  yang-push-key . . . . . . . . . . . . . . . . . . . . . .  30
+   10. References  . . . . . . . . . . . . . . . . . . . . . . . . .  30
+     10.1.  Normative References . . . . . . . . . . . . . . . . . .  30
+     10.2.  Informative References . . . . . . . . . . . . . . . . .  32
+   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  34
+   Contributors  . . . . . . . . . . . . . . . . . . . . . . . . . .  34
+   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  34
 
 
 
@@ -1548,11 +1548,67 @@ Internet-Draft              YANG Message Keys              December 2026
 7.  Security Considerations
 
    Section 7 of [I-D.ietf-nmop-yang-message-broker-integration]
-   describes the use of TLS 1.3 [RFC8446] to protect against passive
-   network eavesdropping on telemetry messages which includes the
-   Message Key introduced a Section 3.1.  In Messages Brokers the access
-   to topics are controlled with topic access control lists which need
-   to be maintained for the topics introduced in Section 3.2.
+   describes the use of TLS 1.3 [RFC8446] to protect telemetry messages
+   in transit against passive eavesdropping and tampering, including the
+   Partition Keys and Message Keys introduced in Section 3.1.  Unlike
+   opaque record keys, topic names (Section 3.2), Partition Keys, and
+   Message Keys (Section 3.1.1) expose YANG module prefixes, schema
+   paths, network node hostnames, subscription identifiers, and list key
+   values (such as interface or VRF names) in broker metadata and record
+   keys.  Any client able to list topics or inspect keys can infer
+   deployed schemas and inventory without reading payloads.  Operators
+   MUST enforce authentication and least-privilege broker access control
+   lists (ACLs) across both topic consumption and metadata operations
+   (such as topic listing and schema registry queries).
+
+
+
+
+
+Graf, et al.               Expires 1 July 2027                 [Page 28]
+
+Internet-Draft              YANG Message Keys              December 2026
+
+
+   Because Partition Keys control partition placement and Message Keys
+   govern indexing and Topic Compaction (Section 3.1), malformed or
+   adversarial keys can degrade broker availability and state integrity.
+   High-rate traffic mapped to one Partition Key, or high-cardinality
+   list keys derived from peer-influenced routing or session data, can
+   skew load onto hot partitions and strain broker memory.  Conversely,
+   if distinct data node instances produce the same Message Key due to
+   unescaped control characters, non-canonical encoding, inconsistent
+   Unicode normalization, or duplicate hostnames across domains, Topic
+   Compaction can overwrite unrelated state.  An unauthorized producer
+   writing a matching Message Key with a null payload (Section 4.1) can
+   also inject tombstones that erase valid state.  Operators MUST
+   restrict Message Broker write access to authorized YANG Message
+   Broker Producers.  YANG Message Broker Producers MUST enforce the
+   canonicalization rules in Section 3.1.1, validate extracted key
+   leaves against the compiled YANG schema, and SHOULD bound maximum key
+   length and per-subscription key cardinality.
+
+   Topic Compaction keeps only the latest message per Message Key and
+   discards deleted instances after tombstone retention expires.  That
+   removes intermediate state transitions such as brief unauthorized
+   configuration changes, rapid flaps, or modifications followed by
+   rollback.  Deployments relying on broker streams for security
+   auditing or incident forensics SHOULD NOT depend solely on compacted
+   topics; they SHOULD pair compacted current-state topics with a
+   bounded non-compacted retention stream (for example, a separate
+   "state-change" topic) or a parallel append-only audit sink.
+
+   On a YANG publisher, access to subscribed subtrees is governed by
+   publisher-side authorization such as the Network Configuration Access
+   Control Model (NACM, [RFC8341]), as detailed in Section 7 of
+   [RFC8641].  Once notifications reach a shared Message Broker, the
+   publisher no longer enforces those per-subtree rules.  Operators MUST
+   align broker topic ACLs with the sensitivity of the underlying YANG
+   data nodes so consumers, including wildcard topic subscribers
+   (Section 3.2.4), cannot read subtrees denied on the publisher.  The
+   security considerations of [RFC8641],
+   [I-D.ietf-nmop-yang-message-broker-integration], and
+   [I-D.ietf-nmop-message-broker-telemetry-message] apply in full.
 
 8.  Operational Considerations
 
@@ -1565,7 +1621,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.               Expires 1 July 2027                 [Page 28]
+Graf, et al.               Expires 1 July 2027                 [Page 29]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1621,7 +1677,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.               Expires 1 July 2027                 [Page 29]
+Graf, et al.               Expires 1 July 2027                 [Page 30]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1677,7 +1733,7 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-Graf, et al.               Expires 1 July 2027                 [Page 30]
+Graf, et al.               Expires 1 July 2027                 [Page 31]
 
 Internet-Draft              YANG Message Keys              December 2026
 
@@ -1700,6 +1756,11 @@ Internet-Draft              YANG Message Keys              December 2026
    [RFC8340]  Bjorklund, M. and L. Berger, Ed., "YANG Tree Diagrams",
               BCP 215, RFC 8340, DOI 10.17487/RFC8340, March 2018,
               <https://www.rfc-editor.org/info/rfc8340>.
+
+   [RFC8341]  Bierman, A. and M. Bjorklund, "Network Configuration
+              Access Control Model", STD 91, RFC 8341,
+              DOI 10.17487/RFC8341, March 2018,
+              <https://www.rfc-editor.org/info/rfc8341>.
 
    [RFC8343]  Bjorklund, M., "A YANG Data Model for Interface
               Management", RFC 8343, DOI 10.17487/RFC8343, March 2018,
@@ -1726,18 +1787,17 @@ Internet-Draft              YANG Message Keys              December 2026
               <https://datatracker.ietf.org/doc/html/draft-ietf-nmop-
               yang-message-broker-integration-13>.
 
-   [I-D.wilton-netconf-yang-push-lite]
-              Wilton, R., Keller, H., Claise, B., Aries, E., Cumming,
-              J., and T. Graf, "YANG Datastore Telemetry (YANG Push
-              Lite)", Work in Progress, Internet-Draft, draft-wilton-
 
 
-
-Graf, et al.               Expires 1 July 2027                 [Page 31]
+Graf, et al.               Expires 1 July 2027                 [Page 32]
 
 Internet-Draft              YANG Message Keys              December 2026
 
 
+   [I-D.wilton-netconf-yang-push-lite]
+              Wilton, R., Keller, H., Claise, B., Aries, E., Cumming,
+              J., and T. Graf, "YANG Datastore Telemetry (YANG Push
+              Lite)", Work in Progress, Internet-Draft, draft-wilton-
               netconf-yang-push-lite-02, 20 October 2025,
               <https://datatracker.ietf.org/doc/html/draft-wilton-
               netconf-yang-push-lite-02>.
@@ -1781,18 +1841,18 @@ Internet-Draft              YANG Message Keys              December 2026
               <https://docs.confluent.io/platform/current/schema-
               registry/>.
 
-   [yang-push-key]
-              Elhassany, A., "yang-push-key",
-              <https://github.com/ahassany/yang-push-key>.
 
 
 
 
-
-Graf, et al.               Expires 1 July 2027                 [Page 32]
+Graf, et al.               Expires 1 July 2027                 [Page 33]
 
 Internet-Draft              YANG Message Keys              December 2026
 
+
+   [yang-push-key]
+              Elhassany, A., "yang-push-key",
+              <https://github.com/ahassany/yang-push-key>.
 
 Acknowledgements
 
@@ -1835,19 +1895,23 @@ Authors' Addresses
    Email: thomas.graf@swisscom.com
 
 
+
+
+
+
+
+
+Graf, et al.               Expires 1 July 2027                 [Page 34]
+
+Internet-Draft              YANG Message Keys              December 2026
+
+
    Ahmed Elhassany
    Swisscom
    Binzring 17
    CH-8045 Zurich
    Switzerland
    Email: ahmed.elhassany@swisscom.com
-
-
-
-
-Graf, et al.               Expires 1 July 2027                 [Page 33]
-
-Internet-Draft              YANG Message Keys              December 2026
 
 
    Alex Huang Feng
@@ -1893,12 +1957,4 @@ Internet-Draft              YANG Message Keys              December 2026
 
 
 
-
-
-
-
-
-
-
-
-Graf, et al.               Expires 1 July 2027                 [Page 34]
+Graf, et al.               Expires 1 July 2027                 [Page 35]
